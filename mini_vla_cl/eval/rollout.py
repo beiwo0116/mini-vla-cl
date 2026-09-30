@@ -2,6 +2,7 @@ import numpy as np
 import torch
 
 from mini_vla_cl.config import MAX_EPISODE_STEPS
+from mini_vla_cl.data.cache import resize_rgb
 from mini_vla_cl.env.make_env import make_skill_env
 
 
@@ -20,16 +21,14 @@ def rollout_success(
         obs, _info = env.reset(seed=seed + i)
         try:
             for _ in range(MAX_EPISODE_STEPS):
-                rgb = np.asarray(obs["image"])
+                rgb = resize_rgb(np.asarray(obs["image"]))
                 mission = str(obs["mission"])
-                image = torch.tensor(
-                    encoder.encode_images([rgb]), dtype=torch.float32, device=device
-                )
+                rgb_t = torch.tensor(rgb[None], dtype=torch.uint8, device=device)
                 text = torch.tensor(
                     encoder.encode_texts([mission]), dtype=torch.float32, device=device
                 )
                 with torch.no_grad():
-                    action = int(policy(image, text).argmax(dim=-1).item())
+                    action = int(policy(rgb_t, text).argmax(dim=-1).item())
                 obs, reward, terminated, truncated, _info = env.step(action)
                 if terminated:
                     if float(reward) > 0 or not truncated:

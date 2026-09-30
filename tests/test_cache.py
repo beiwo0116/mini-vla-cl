@@ -12,6 +12,7 @@ def test_embed_roundtrip(tmp_path: Path):
     raw = [RawTransition(rgb=rgb, mission="go to red ball", action=2, skill_id="goto")]
     rows = embed_transitions(raw, FakeEncoder())
     assert rows[0].image_emb.shape == (512,)
+    assert rows[0].rgb is not None and rows[0].rgb.shape[-1] == 3
     p = tmp_path / "goto.npz"
     save_embedded(p, rows)
     loaded = load_embedded(p)

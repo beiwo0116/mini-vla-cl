@@ -21,7 +21,7 @@ def plot_week4(results_by_method: dict[str, dict], out_png: Path) -> None:
     ax.set_ylim(0, 1)
     ax.legend()
     fig.tight_layout()
-    fig.savefig(out_png)
+    fig.savefig(out_png, facecolor="white", dpi=150)
     plt.close(fig)
 
 

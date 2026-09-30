@@ -15,6 +15,15 @@ def transitions_to_tensors(
     return image, text, action
 
 
+def rgb_text_to_tensors(
+    rows: list[EmbeddedTransition], device: str
+) -> tuple[Tensor, Tensor, Tensor]:
+    rgb = torch.tensor(np.stack([r.rgb for r in rows]), dtype=torch.uint8, device=device)
+    text = torch.tensor(np.stack([r.text_emb for r in rows]), dtype=torch.float32, device=device)
+    action = torch.tensor([r.action for r in rows], dtype=torch.long, device=device)
+    return rgb, text, action
+
+
 def train_one_epoch(
     policy: nn.Module,
     rows: list[EmbeddedTransition],
@@ -25,14 +34,18 @@ def train_one_epoch(
     policy.train()
     if not rows:
         return 0.0
+    use_rgb = getattr(policy, "uses_rgb", False)
     order = np.random.permutation(len(rows))
     total = 0.0
     n_batches = 0
     for start in range(0, len(rows), batch_size):
         idx = order[start : start + batch_size]
         batch = [rows[int(i)] for i in idx]
-        image, text, action = transitions_to_tensors(batch, device)
-        logits = policy(image, text)
+        if use_rgb:
+            vision, text, action = rgb_text_to_tensors(batch, device)
+        else:
+            vision, text, action = transitions_to_tensors(batch, device)
+        logits = policy(vision, text)
         loss = F.cross_entropy(logits, action)
         optimizer.zero_grad()
         loss.backward()

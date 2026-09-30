@@ -1,6 +1,8 @@
 # Mini-VLA Continual Skills
 
-Language-conditioned policy (RGB + English instruction → discrete MiniGrid actions) trained with behavior cloning, then evaluated under sequential skill learning. Compare naive fine-tuning vs keeping 2% of old demos. This is a small, trainable stand-in for continual VLA protocols — not a reproduction of a specific VLA paper, and not LIBERO.
+Language-conditioned policy (RGB + English instruction → discrete MiniGrid actions) trained with behavior cloning, then evaluated under sequential skill learning. Compare naive fine-tuning vs keeping 2% of old demos. Vision is a small trainable CNN; language uses frozen CLIP text embeddings. Frozen CLIP vision on MiniGrid tiles does not learn actions. This is a small, trainable stand-in for continual VLA protocols — not a reproduction of a specific VLA paper, and not LIBERO.
+
+Week-4 figure: `results/week4.png`. Run on the local GPU (RTX 5060), not Kaggle, unless you persist Output with Save Version.
 
 ## Setup (isolated venv)
 

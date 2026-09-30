@@ -7,7 +7,7 @@ from mini_vla_cl.data.cache import EmbeddedTransition
 from mini_vla_cl.data.replay import ReplayBuffer
 from mini_vla_cl.eval.metrics import average_success, forgetting, update_history_max
 from mini_vla_cl.eval.rollout import rollout_success
-from mini_vla_cl.model.policy import FusionPolicy
+from mini_vla_cl.model.policy import RgbLangPolicy
 from mini_vla_cl.train.bc import train_one_epoch
 
 
@@ -36,7 +36,7 @@ def run_method(
 ) -> dict:
     if method not in {"naive", "replay"}:
         raise ValueError(f"unsupported method for week-4 path: {method}")
-    policy = FusionPolicy().to(device)
+    policy = RgbLangPolicy().to(device)
     optimizer = torch.optim.Adam(policy.parameters(), lr=LR)
     buffer = ReplayBuffer()
     history_max: dict[str, float] = {}
