@@ -4,19 +4,19 @@
     {
       "just_learned": "goto",
       "success": {
-        "goto": 0.22
+        "goto": 1.0
       },
-      "average": 0.22,
+      "average": 1.0,
       "forgetting_goto": 0.0
     },
     {
       "just_learned": "pickup",
       "success": {
-        "goto": 0.16,
-        "pickup": 0.02
+        "goto": 0.9,
+        "pickup": 0.9
       },
-      "average": 0.09,
-      "forgetting_goto": 0.06
+      "average": 0.9,
+      "forgetting_goto": 0.09999999999999998
     }
   ]
 }

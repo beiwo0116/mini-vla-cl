@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import numpy as np
 import torch
 
 from mini_vla_cl.config import BATCH_SIZE, LR, N_EPOCHS, N_EVAL_EPISODES
@@ -36,15 +37,19 @@ def run_method(
 ) -> dict:
     if method not in {"naive", "replay"}:
         raise ValueError(f"unsupported method for week-4 path: {method}")
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    np.random.seed(seed)
     policy = RgbLangPolicy().to(device)
-    optimizer = torch.optim.Adam(policy.parameters(), lr=LR)
-    buffer = ReplayBuffer()
+    buffer = ReplayBuffer(rng=np.random.default_rng(seed))
     history_max: dict[str, float] = {}
     after_skill: list[dict] = []
 
     for i, skill_id in enumerate(skill_ids):
         current = demos[skill_id]
         train_rows = mix_for_skill(method, current, buffer)
+        optimizer = torch.optim.Adam(policy.parameters(), lr=LR)
         for _ in range(n_epochs):
             train_one_epoch(policy, train_rows, optimizer, batch_size, device)
         if method == "replay":
@@ -58,14 +63,25 @@ def run_method(
             for sid in seen
         }
         history_max = update_history_max(history_max, success)
+        forgetting_by_skill = {
+            sid: forgetting(history_max, success, sid) for sid in seen
+        }
+        old_skills = seen[:-1]
+        avg_forgetting = (
+            sum(forgetting_by_skill[sid] for sid in old_skills) / len(old_skills)
+            if old_skills
+            else 0.0
+        )
         after_skill.append(
             {
                 "just_learned": skill_id,
                 "success": success,
                 "average": average_success(success),
                 "forgetting_goto": (
-                    forgetting(history_max, success, "goto") if "goto" in success else None
+                    forgetting_by_skill["goto"] if "goto" in forgetting_by_skill else None
                 ),
+                "forgetting": forgetting_by_skill,
+                "average_forgetting": avg_forgetting,
             }
         )
     return {"method": method, "after_skill": after_skill, "policy": policy}

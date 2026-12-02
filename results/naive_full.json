@@ -1,0 +1,65 @@
+{
+  "method": "naive",
+  "after_skill": [
+    {
+      "just_learned": "goto",
+      "success": {
+        "goto": 1.0
+      },
+      "average": 1.0,
+      "forgetting_goto": 0.0,
+      "forgetting": {
+        "goto": 0.0
+      },
+      "average_forgetting": 0.0
+    },
+    {
+      "just_learned": "pickup",
+      "success": {
+        "goto": 0.9,
+        "pickup": 0.88
+      },
+      "average": 0.89,
+      "forgetting_goto": 0.09999999999999998,
+      "forgetting": {
+        "goto": 0.09999999999999998,
+        "pickup": 0.0
+      },
+      "average_forgetting": 0.09999999999999998
+    },
+    {
+      "just_learned": "open",
+      "success": {
+        "goto": 0.54,
+        "pickup": 0.0,
+        "open": 0.92
+      },
+      "average": 0.48666666666666664,
+      "forgetting_goto": 0.45999999999999996,
+      "forgetting": {
+        "goto": 0.45999999999999996,
+        "pickup": 0.88,
+        "open": 0.0
+      },
+      "average_forgetting": 0.6699999999999999
+    },
+    {
+      "just_learned": "putnext",
+      "success": {
+        "goto": 0.7,
+        "pickup": 0.86,
+        "open": 0.0,
+        "putnext": 0.3
+      },
+      "average": 0.46499999999999997,
+      "forgetting_goto": 0.30000000000000004,
+      "forgetting": {
+        "goto": 0.30000000000000004,
+        "pickup": 0.020000000000000018,
+        "open": 0.92,
+        "putnext": 0.0
+      },
+      "average_forgetting": 0.4133333333333334
+    }
+  ]
+}

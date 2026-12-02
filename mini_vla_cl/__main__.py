@@ -16,7 +16,7 @@ from mini_vla_cl.config import (
 from mini_vla_cl.data.cache import embed_transitions, load_embedded, save_embedded
 from mini_vla_cl.env.expert import collect_skill_demos
 from mini_vla_cl.env.skills import SKILLS
-from mini_vla_cl.eval.plot import plot_week4, write_week4_table
+from mini_vla_cl.eval.plot import plot_full, plot_week4, write_full_table, write_week4_table
 from mini_vla_cl.model.encoder import ClipEncoder, FakeEncoder
 
 
@@ -63,9 +63,10 @@ def cmd_train(args: argparse.Namespace) -> None:
     policy = result.pop("policy")
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     CKPT_DIR.mkdir(parents=True, exist_ok=True)
-    json_path = RESULTS_DIR / f"{args.method}.json"
+    suffix = f"_{args.tag}" if args.tag else ""
+    json_path = RESULTS_DIR / f"{args.method}{suffix}.json"
     json_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    ckpt = CKPT_DIR / f"{args.method}.pt"
+    ckpt = CKPT_DIR / f"{args.method}{suffix}.pt"
     torch.save(policy.state_dict(), ckpt)
     print(f"wrote {json_path}")
 
@@ -74,9 +75,18 @@ def cmd_plot(args: argparse.Namespace) -> None:
     naive = json.loads(Path(args.naive).read_text(encoding="utf-8"))
     replay = json.loads(Path(args.replay).read_text(encoding="utf-8"))
     data = {"naive": naive, "replay": replay}
+    if args.lora:
+        data["lora"] = json.loads(Path(args.lora).read_text(encoding="utf-8"))
     out = Path(args.out)
-    plot_week4(data, out)
-    write_week4_table(data, out.with_suffix(".csv"))
+    mode = args.mode
+    if mode == "auto":
+        mode = "full" if len(naive.get("after_skill", [])) > 2 else "week4"
+    if mode == "full":
+        plot_full(data, out)
+        write_full_table(data, out.with_suffix(".csv"))
+    else:
+        plot_week4(data, out)
+        write_week4_table(data, out.with_suffix(".csv"))
     print(f"wrote {out}")
 
 
@@ -103,6 +113,7 @@ def main() -> None:
     p_train.add_argument("--encoder", choices=("fake", "clip"), default="fake")
     p_train.add_argument("--device", default="cpu")
     p_train.add_argument("--eval-episodes", type=int, default=N_EVAL_EPISODES)
+    p_train.add_argument("--tag", default="")
     p_train.set_defaults(func=cmd_train)
 
     p_eval = sub.add_parser("eval")
@@ -111,6 +122,8 @@ def main() -> None:
     p_plot = sub.add_parser("plot")
     p_plot.add_argument("--naive", required=True)
     p_plot.add_argument("--replay", required=True)
+    p_plot.add_argument("--lora", default=None)
+    p_plot.add_argument("--mode", choices=("auto", "week4", "full"), default="auto")
     p_plot.add_argument("--out", default=str(RESULTS_DIR / "week4.png"))
     p_plot.set_defaults(func=cmd_plot)
 

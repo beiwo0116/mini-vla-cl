@@ -13,10 +13,11 @@ class SkillSpec:
 
 
 SKILLS: dict[str, SkillSpec] = {
-    "goto": SkillSpec("goto", "BabyAI-GoToLocal-v0", 200, N_EVAL_EPISODES, 1),
-    "pickup": SkillSpec("pickup", "BabyAI-PickupLoc-v0", 200, N_EVAL_EPISODES, 1),
-    "open": SkillSpec("open", "BabyAI-OpenDoor-v0", 300, N_EVAL_EPISODES, 2),
-    "putnext": SkillSpec("putnext", "BabyAI-PutNextLocal-v0", 300, N_EVAL_EPISODES, 2),
+    "goto": SkillSpec("goto", "BabyAI-GoToLocal-v0", 800, N_EVAL_EPISODES, 1),
+    "pickup": SkillSpec("pickup", "BabyAI-PickupDist-v0", 800, N_EVAL_EPISODES, 1),
+    "open": SkillSpec("open", "BabyAI-OpenDoorColor-v0", 800, N_EVAL_EPISODES, 2),
+    "putnext": SkillSpec("putnext", "BabyAI-PutNextLocal-v0", 1200, N_EVAL_EPISODES, 2),
 }
 
 WEEK4_SKILL_IDS: tuple[str, ...] = ("goto", "pickup")
+FULL_SKILL_IDS: tuple[str, ...] = ("goto", "pickup", "open", "putnext")

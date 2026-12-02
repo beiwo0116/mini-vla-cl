@@ -20,18 +20,22 @@ def rollout_success(
         env = make_skill_env(skill_id)
         obs, _info = env.reset(seed=seed + i)
         try:
+            cached_mission: str | None = None
+            text: torch.Tensor | None = None
             for _ in range(MAX_EPISODE_STEPS):
                 rgb = resize_rgb(np.asarray(obs["image"]))
                 mission = str(obs["mission"])
+                if mission != cached_mission or text is None:
+                    text = torch.tensor(
+                        encoder.encode_texts([mission]), dtype=torch.float32, device=device
+                    )
+                    cached_mission = mission
                 rgb_t = torch.tensor(rgb[None], dtype=torch.uint8, device=device)
-                text = torch.tensor(
-                    encoder.encode_texts([mission]), dtype=torch.float32, device=device
-                )
                 with torch.no_grad():
                     action = int(policy(rgb_t, text).argmax(dim=-1).item())
                 obs, reward, terminated, truncated, _info = env.step(action)
                 if terminated:
-                    if float(reward) > 0 or not truncated:
+                    if float(reward) > 0:
                         wins += 1
                     break
                 if truncated:

@@ -1,0 +1,3 @@
+method,avg_after_all,avg_forgetting_after_all,goto_forget_after_all,goto_success,pickup_success,open_success,putnext_success
+naive,0.46499999999999997,0.4133333333333334,0.30000000000000004,0.7,0.86,0.0,0.3
+replay,0.615,0.2333333333333333,0.28,0.72,0.84,0.56,0.34

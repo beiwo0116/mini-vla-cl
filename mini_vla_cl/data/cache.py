@@ -18,9 +18,12 @@ class EmbeddedTransition:
 
 
 def resize_rgb(rgb: np.ndarray, size: int = RGB_SIZE) -> np.ndarray:
+    arr = np.asarray(rgb)
+    if arr.shape == (size, size, 3) and arr.dtype == np.uint8:
+        return arr
     from PIL import Image
 
-    img = Image.fromarray(np.asarray(rgb)).convert("RGB").resize((size, size))
+    img = Image.fromarray(arr).convert("RGB").resize((size, size))
     return np.asarray(img, dtype=np.uint8)
 
 
